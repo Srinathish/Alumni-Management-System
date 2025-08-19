@@ -1,87 +1,73 @@
-    package com.examly.springapp.controller;
+package com.examly.springapp.controller;
 
-    import com.examly.springapp.model.Alumni;
-    import com.examly.springapp.service.AlumniService;
-    import jakarta.validation.Valid;
-    import org.springframework.beans.factory.annotation.Autowired;
-    import org.springframework.http.HttpStatus;
-    import org.springframework.http.ResponseEntity;
-    import org.springframework.validation.FieldError;
-    import org.springframework.web.bind.MethodArgumentNotValidException;
-    import org.springframework.web.bind.annotation.*;
+import com.examly.springapp.model.Alumni;
+import com.examly.springapp.service.AlumniService;
 
-    import java.util.*;
-    import java.util.stream.Collectors;
+import jakarta.validation.Valid;
 
-    @RestController
-    @RequestMapping("/api/alumni")
-    public class AlumniController {
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
 
-        @Autowired
-        private AlumniService alumniService;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-        // Helper to convert Alumni entity to JSON-ready Map (skills as list)
-        private Map<String, Object> mapAlumniResponse(Alumni alumni) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("id", alumni.getId());
-            map.put("name", alumni.getName());
-            map.put("graduationYear", alumni.getGraduationYear());
-            map.put("currentCompany", alumni.getCurrentCompany());
-            map.put("jobTitle", alumni.getJobTitle());
-            map.put("skills", alumni.getSkillsList());  // expects List<String>
-            map.put("availableForMentorship", alumni.getAvailableForMentorship());
-            map.put("email", alumni.getEmail());
-            map.put("createdAt", alumni.getCreatedAt() != null ? alumni.getCreatedAt().toString() : null);
-            return map;
-        }
+@RestController
+@RequestMapping("/api/alumni")
+@Validated  // Add this annotation to enable method validation
+public class AlumniController {
 
-        @GetMapping
-    public List<Map<String, Object>> getAllAlumni() {
-    List<Alumni> alumniList = alumniService.getAllAlumni();
-    return alumniList.stream().map(this::mapAlumniResponse).collect(Collectors.toList());
+    private final AlumniService alumniService;
+
+    @Autowired
+    public AlumniController(AlumniService alumniService) {
+        this.alumniService = alumniService;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/getall")
+    public ResponseEntity<List<Alumni>> getAllAlumni() {
+        List<Alumni> alumniList = alumniService.getAllAlumni();
+        return new ResponseEntity<>(alumniList, HttpStatus.OK);
+    }
+
+    @GetMapping("/get/{id}")
     public ResponseEntity<?> getAlumniById(@PathVariable Long id) {
-    Alumni alumni = alumniService.getAlumniById(id);
-    if (alumni == null) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND)
-    .body(Map.of("message", "Alumni with ID " + id + " not found"));
-    }
-    return ResponseEntity.ok(mapAlumniResponse(alumni));
+        Alumni alumni = alumniService.getAlumniById(id);
+        if (alumni == null) {
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Alumni with ID " + id + " not found");
+            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(alumni, HttpStatus.OK);
     }
 
-    @PostMapping
+    @PostMapping("/add")
     public ResponseEntity<?> createAlumni(@Valid @RequestBody Alumni alumni) {
-    Alumni saved = alumniService.createAlumni(alumni);
-    return ResponseEntity.status(HttpStatus.CREATED).body(mapAlumniResponse(saved));
+        Alumni createdAlumni = alumniService.createAlumni(alumni);
+        return new ResponseEntity<>(createdAlumni, HttpStatus.CREATED);
     }
 
-    @GetMapping("/search")
-    public List<Map<String, Object>> searchAlumni(
-    @RequestParam(required = false) String query,
-    @RequestParam(required = false) Integer startYear,
-    @RequestParam(required = false) Integer endYear,
-    @RequestParam(required = false) Boolean mentorshipAvailable) {
+  @GetMapping("/get/search")
+public ResponseEntity<List<Alumni>> searchAlumni(
+@RequestParam(required = false) String query,
+@RequestParam(required = false) Integer startYear,
+@RequestParam(required = false) Integer endYear,
+@RequestParam(required = false) Boolean availableForMentorship) {
+List<Alumni> result = alumniService.searchAlumni(query, startYear, endYear, availableForMentorship);
+return new ResponseEntity<>(result, HttpStatus.OK);
+}
 
-    List<Alumni> results = alumniService.searchAlumni(query, startYear, endYear, mentorshipAvailable);
-    return results.stream().map(this::mapAlumniResponse).collect(Collectors.toList());
-    }
-
-    // Handle validation errors for @Valid annotated request bodies
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Map<String, String> handleValidationExceptions(MethodArgumentNotValidException ex) {
-    // Return first validation error message
-    String message = ex.getBindingResult().getAllErrors().stream()
-    .map(error -> {
-    if (error instanceof FieldError) {
-    return "Field " + ((FieldError) error).getField() + " is required";
-    }
-    return error.getDefaultMessage();
-    })
-    .findFirst()
-    .orElse("Validation error");
-    return Map.of("message", message);
-    }
-    }
+@ExceptionHandler(MethodArgumentNotValidException.class)
+@ResponseStatus(HttpStatus.BAD_REQUEST)
+public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+Map<String, String> errors = new HashMap<>();
+ex.getBindingResult().getFieldErrors().forEach(error -> {
+errors.put("message", error.getDefaultMessage());
+});
+return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+}
+}

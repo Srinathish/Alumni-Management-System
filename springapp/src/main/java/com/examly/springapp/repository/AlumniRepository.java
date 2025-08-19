@@ -8,15 +8,6 @@ import java.util.List;
 
 @Repository
 public interface AlumniRepository extends JpaRepository<Alumni, Long> {
-
-    // Find by skills contains AND graduation year range AND mentorship filter
-    List<Alumni> findBySkillsContainingIgnoreCaseAndGraduationYearBetweenAndAvailableForMentorship(
-            String skills, Integer startYear, Integer endYear, Boolean mentorship);
-
-    // Find by name contains AND graduation year range
-    List<Alumni> findByNameContainingIgnoreCaseAndGraduationYearBetween(
-            String name, Integer startYear, Integer endYear);
-
-    // Find by graduation year range only
-    List<Alumni> findByGraduationYearBetween(Integer startYear, Integer endYear);
+    List<Alumni> findBySkillsContainingAndGraduationYearBetweenAndAvailableForMentorship(
+            String skills, Integer startYear, Integer endYear, Boolean availableForMentorship);
 }

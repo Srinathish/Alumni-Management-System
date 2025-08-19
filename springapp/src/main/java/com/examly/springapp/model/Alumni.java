@@ -1,115 +1,102 @@
 package com.examly.springapp.model;
 
+import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
 
+@Entity
 public class Alumni {
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank(message = "Field name is required")
     private String name;
 
     @NotNull(message = "Graduation year is required")
+    @Min(value = 1900, message = "Graduation year must be valid")
+    @Max(value = 2100, message = "Graduation year must be valid")
     private Integer graduationYear;
 
     private String currentCompany;
-
     private String jobTitle;
 
-    private String skills; // stored as comma-separated string
+    @NotBlank(message = "Skills are required")
+    private String skills;
 
-    @Email(message = "Invalid email format")
-    @NotBlank(message = "Field email is required")
-    private String email;
-
+    @NotNull(message = "Mentorship availability is required")
     private Boolean availableForMentorship;
 
-    private LocalDateTime createdAt;
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email should be valid")
+    private String email;
 
-   // Getters and Setters
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
 
-public Long getId() {
-return id;
-}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-public void setId(Long id) {
-this.id = id;
-}
+    public String getName() {
+        return name;
+    }
 
-public String getName() {
-return name;
-}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-public void setName(String name) {
-this.name = name;
-}
+    public Integer getGraduationYear() {
+        return graduationYear;
+    }
 
-public Integer getGraduationYear() {
-return graduationYear;
-}
+    public void setGraduationYear(Integer graduationYear) {
+        this.graduationYear = graduationYear;
+    }
 
-public void setGraduationYear(Integer graduationYear) {
-this.graduationYear = graduationYear;
-}
+    public String getCurrentCompany() {
+        return currentCompany;
+    }
 
-public String getCurrentCompany() {
-return currentCompany;
-}
+    public void setCurrentCompany(String currentCompany) {
+        this.currentCompany = currentCompany;
+    }
 
-public void setCurrentCompany(String currentCompany) {
-this.currentCompany = currentCompany;
-}
+    public String getJobTitle() {
+        return jobTitle;
+    }
 
-public String getJobTitle() {
-return jobTitle;
-}
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
+    }
 
-public void setJobTitle(String jobTitle) {
-this.jobTitle = jobTitle;
-}
+    public String getSkills() {
+        return skills;
+    }
 
-public String getSkills() {
-return skills;
-}
+    public void setSkills(String skills) {
+        this.skills = skills;
+    }
 
-public void setSkills(String skills) {
-this.skills = skills;
-}
+    public Boolean getAvailableForMentorship() {
+        return availableForMentorship;
+    }
 
-public String getEmail() {
-return email;
-}
+    public void setAvailableForMentorship(Boolean availableForMentorship) {
+        this.availableForMentorship = availableForMentorship;
+    }
 
-public void setEmail(String email) {
-this.email = email;
-}
+    public String getEmail() {
+        return email;
+    }
 
-public Boolean getAvailableForMentorship() {
-return availableForMentorship;
-}
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-public void setAvailableForMentorship(Boolean availableForMentorship) {
-this.availableForMentorship = availableForMentorship;
-}
-
-public LocalDateTime getCreatedAt() {
-return createdAt;
-}
-
-public void setCreatedAt(LocalDateTime createdAt) {
-this.createdAt = createdAt;
-}
-
-// Helper to get skills as List<String>
-public List<String> getSkillsList() {
-if (skills == null || skills.isEmpty()) return Collections.emptyList();
-return Arrays.stream(skills.split(","))
-.map(String::trim)
-.collect(Collectors.toList());
-}
+    public static Object builder() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'builder'");
+    }
 }

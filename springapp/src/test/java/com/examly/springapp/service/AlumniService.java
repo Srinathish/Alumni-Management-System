@@ -1,12 +1,14 @@
 package com.examly.springapp.service;
 
-import com.examly.springapp.model.Alumni;
-import com.examly.springapp.repository.AlumniRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+
+import com.examly.springapp.model.Alumni;
+import com.examly.springapp.repository.AlumniRepository;
+import com.examly.springapp.service.AlumniService;
 
 import java.util.Arrays;
 import java.util.List;

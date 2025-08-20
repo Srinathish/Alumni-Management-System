@@ -1,39 +1,50 @@
-import React, { useState } from 'react';
-import AlumniSearch from './components/AlumniSearch';
-import AlumniList from './components/AlumniList';
+import React, { useEffect } from "react";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { AlumniProvider } from "./context/AlumniContext";
+import Navbar from "./components/Navbar";
+import HomePage from "./components/HomePage";
+import AlumniList from "./components/AlumniList";
+import AlumniProfile from "./components/AlumniProfile";
+import AlumniSearch from "./components/AlumniSearch";
+import RegisterAlumni from "./components/RegisterAlumni";
+import SavedAlumni from "./components/SavedAlumni";
+import Dashboard from "./components/Dashboard";
 
 function App() {
- const [searchParams, setSearchParams] = useState({});
- const alumni = [
-  { id: '1', name: 'Alice', graduationYear: 2021, currentCompany: 'A', jobTitle: 'J1', skills: ['Java'], availableForMentorship: false },
-  { id: '2', name: 'Bob', graduationYear: 2020, currentCompany: 'B', jobTitle: 'J2', skills: ['React'], availableForMentorship: true },
-  { id: '3', name: 'Charlie', graduationYear: 2015, currentCompany: 'C', jobTitle: 'J3', skills: ['SQL'], availableForMentorship: false },
-  { id: '4', name: 'Dan', graduationYear: 2019, currentCompany: 'D', jobTitle: 'J4', skills: ['Spring'], availableForMentorship: false },
-  { id: '5', name: 'Eve', graduationYear: 2018, currentCompany: 'E', jobTitle: 'J5', skills: ['Python'], availableForMentorship: true },
-  { id: '6', name: 'Frank', graduationYear: 2017, currentCompany: 'F', jobTitle: 'J6', skills: ['Go'], availableForMentorship: false },
- ];
+  useEffect(() => {
+    // Load data from localStorage on app start
+    const savedData = localStorage.getItem('alumniData');
+    if (savedData) {
+      const parsedData = JSON.parse(savedData);
+      // Load data into context
+      // dispatch({ type: 'LOAD_DATA', payload: parsedData });
+    }
+  }, []);
 
- const filteredAlumni = alumni.filter((alumni) => {
-  const matchesQuery = searchParams.query
-   ? alumni.name.toLowerCase().includes(searchParams.query.toLowerCase()) ||
-    alumni.skills.some((skill) => skill.toLowerCase().includes(searchParams.query.toLowerCase()))
-   : true;
-  const matchesYear = searchParams.startYear && searchParams.endYear
-   ? alumni.graduationYear >= searchParams.startYear && alumni.graduationYear <= searchParams.endYear
-   : true;
-  const matchesMentorship = searchParams.mentorshipAvailable
-   ? alumni.availableForMentorship
-   : true;
-  return matchesQuery && matchesYear && matchesMentorship;
- });
-
- return (
-  <div className="container mx-auto p-4">
-   <h1 className="text-2xl font-bold mb-4">Alumni Directory</h1>
-   <AlumniSearch onSearch={setSearchParams} />
-   <AlumniList alumniList={filteredAlumni} />
-  </div>
- );
+  return (
+    <AlumniProvider>
+      <Router>
+        <div style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+        }}>
+          <Navbar />
+          <main style={{ padding: '0', minHeight: 'calc(100vh - 80px)' }}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/list" element={<AlumniList />} />
+              <Route path="/profile/:id" element={<AlumniProfile />} />
+              <Route path="/search" element={<AlumniSearch />} />
+              <Route path="/register" element={<RegisterAlumni />} />
+              <Route path="/saved" element={<SavedAlumni />} />
+            </Routes>
+          </main>
+        </div>
+      </Router>
+    </AlumniProvider>
+  );
 }
 
 export default App;

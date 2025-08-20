@@ -1,5 +1,6 @@
 package com.examly.springapp.controller;
 
+import com.examly.springapp.controller.AlumniController;
 import com.examly.springapp.model.Alumni;
 import com.examly.springapp.service.AlumniService;
 import com.fasterxml.jackson.databind.ObjectMapper;
